@@ -1,0 +1,2605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Sea of Calla Lilies</title>
+
+  <!-- Refined Editorial Serif & Minimal Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Playfair+Display:ital,wght@0,400;1,400&family=Plus+Jakarta+Sans:wght@300;400&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r160 ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #05040a;
+      font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+      color: #fbf7f0;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* High-DPI Luminous Voronoi Fracture Overlay (Stage 1 of Finale) */
+    #crack-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Soft Prismatic Starlight Flash on Shatter Moment */
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 252, 244, 0.92), rgba(255, 224, 178, 0.45) 42%, rgba(168, 42, 92, 0.18) 100%);
+      opacity: 0;
+      transition: opacity 0.22s ease-out;
+    }
+
+    /* Delicate Tactile Ivory/Gold Expanding Light Ring on Long-Press Walk */
+    #walk-ring {
+      position: fixed;
+      width: 62px;
+      height: 62px;
+      margin-left: -31px;
+      margin-top: -31px;
+      border-radius: 50%;
+      border: 1.25px solid rgba(255, 240, 208, 0.72);
+      box-shadow: 0 0 18px rgba(255, 222, 162, 0.42), inset 0 0 10px rgba(255, 244, 220, 0.25);
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.45);
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #walk-ring.active {
+      opacity: 0.78;
+      transform: scale(1.0);
+      animation: ringBreathe 2.1s ease-in-out infinite;
+    }
+
+    @keyframes ringBreathe {
+      0%, 100% { transform: scale(0.94); opacity: 0.72; }
+      50% { transform: scale(1.16); opacity: 0.34; }
+    }
+
+    /* Ethereal Dark-Velvet & Frosted-Glass Opening Veil */
+    #intro-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      background: radial-gradient(circle at 50% 44%, rgba(36, 10, 22, 0.42), rgba(8, 6, 14, 0.72));
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
+      transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.6s;
+    }
+
+    #intro-veil.hidden-veil {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lily-emblem {
+      width: 58px;
+      height: 58px;
+      margin-bottom: 1.15rem;
+      filter: drop-shadow(0 6px 18px rgba(140, 22, 58, 0.45));
+      opacity: 0.95;
+    }
+
+    .intro-title {
+      font-size: clamp(2.35rem, 6vw, 4.65rem);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      line-height: 1.08;
+      color: #fdf9f3;
+      text-shadow: 0 4px 32px rgba(0, 0, 0, 0.48);
+      margin-bottom: 0.75rem;
+    }
+
+    .intro-subtitle {
+      font-size: clamp(1.02rem, 2.2vw, 1.32rem);
+      font-weight: 300;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      color: rgba(252, 238, 218, 0.82);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.42);
+      margin-bottom: 2.35rem;
+    }
+
+    #enter-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #fdf9f3;
+      background: linear-gradient(135deg, rgba(112, 18, 48, 0.78), rgba(68, 8, 26, 0.86));
+      border: 1px solid rgba(255, 232, 194, 0.58);
+      border-radius: 999px;
+      padding: 1rem 2.6rem;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 40px rgba(34, 4, 14, 0.48), inset 0 1px 0 rgba(255, 244, 222, 0.35);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    #enter-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: linear-gradient(135deg, rgba(138, 22, 58, 0.88), rgba(88, 12, 34, 0.94));
+      box-shadow: 0 18px 46px rgba(62, 8, 24, 0.56), inset 0 1px 0 rgba(255, 248, 230, 0.5);
+    }
+
+    #enter-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Ultra-Subtle 28px Circular Sound Mute/Unmute Icon (Top-Right) */
+    #sound-toggle {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 8;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(14, 12, 22, 0.28);
+      border: 1px solid rgba(255, 248, 236, 0.24);
+      color: #fdf9f3;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.6s ease, background 0.3s ease, transform 0.25s ease;
+    }
+
+    #sound-toggle.visible {
+      opacity: 0.45;
+      pointer-events: auto;
+    }
+
+    #sound-toggle.visible:hover {
+      opacity: 0.9;
+      background: rgba(22, 18, 32, 0.52);
+      transform: scale(1.08);
+    }
+
+    /* Whisper-Soft Translucent Hint at Bottom */
+    #walk-hint {
+      position: fixed;
+      bottom: 2.15rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      font-size: clamp(0.92rem, 2.2vw, 1.12rem);
+      font-weight: 300;
+      font-style: italic;
+      letter-spacing: 0.1em;
+      color: rgba(255, 250, 242, 0.84);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.6s ease;
+    }
+
+    #walk-hint.visible {
+      opacity: 1;
+    }
+
+    /* Poetic Ending Message Overlay */
+    #ending-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .ending-poem {
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.95rem;
+    }
+
+    .poem-line {
+      font-size: clamp(1.36rem, 3.3vw, 2.42rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.44;
+      letter-spacing: 0.01em;
+      color: #fdf8ee;
+      text-shadow:
+        0 0 26px rgba(248, 212, 152, 0.48),
+        0 0 58px rgba(178, 44, 88, 0.34);
+      opacity: 0;
+      transform: translateY(16px);
+      transition:
+        opacity 2.4s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 2.4s cubic-bezier(0.22, 1, 0.36, 1),
+        letter-spacing 3.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .poem-line.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      letter-spacing: 0.045em;
+    }
+
+    .poem-divider {
+      width: 112px;
+      height: 1px;
+      margin: 0.55rem 0 0.2rem;
+      background: linear-gradient(90deg, transparent, rgba(248, 218, 162, 0.85), transparent);
+      box-shadow: 0 0 12px rgba(248, 218, 162, 0.5);
+      opacity: 0;
+      transform: scaleX(0.25);
+      transition: opacity 2.0s ease, transform 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .poem-divider.revealed {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    /* Whisper-Delicate Replay Link */
+    #replay-link {
+      position: fixed;
+      bottom: 2.15rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 11;
+      background: transparent;
+      border: none;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.08rem;
+      letter-spacing: 0.09em;
+      color: rgba(248, 228, 194, 0.68);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.9s ease, color 0.35s ease;
+    }
+
+    #replay-link.revealed {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #replay-link:hover {
+      color: rgba(255, 250, 238, 0.98);
+    }
+
+    #fallback-msg {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      background: #06050c;
+      color: #f6f0e6;
+      font-size: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container" aria-label="A Sea of Calla Lilies 3D Experience"></div>
+  <canvas id="crack-canvas"></canvas>
+  <div id="flash-overlay"></div>
+  <div id="walk-ring"></div>
+
+  <!-- Minimalist Dark-Velvet & Frosted-Glass Opening Veil -->
+  <div id="intro-veil">
+    <!-- Delicate Maroon & Ivory Calla Lily SVG Emblem -->
+    <svg class="lily-emblem" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="spatheGrad" x1="16" y1="8" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#fffdf8" />
+          <stop offset="56%" stop-color="#f2e6dc" />
+          <stop offset="82%" stop-color="#9e1c44" />
+          <stop offset="100%" stop-color="#4e061b" />
+        </linearGradient>
+        <linearGradient id="spadixGrad" x1="32" y1="15" x2="32" y2="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffe074" />
+          <stop offset="100%" stop-color="#d89216" />
+        </linearGradient>
+      </defs>
+      <!-- Graceful Stem -->
+      <path d="M32 45 C31 51, 30 56, 28 61" stroke="#5e9668" stroke-width="2.1" stroke-linecap="round" />
+      <!-- Sculptural Spiral Calla Spathe -->
+      <path d="M32 46 C20 42, 14 29, 20 18 C25 10, 33 7, 36 4 C35 11, 45 14, 46 25 C47 35, 40 43, 32 46 Z" fill="url(#spatheGrad)" stroke="rgba(255,244,228,0.65)" stroke-width="1.1" />
+      <!-- Inner Spiral Fold -->
+      <path d="M22 25 C25 32, 34 34, 42 26" stroke="rgba(110,16,44,0.48)" stroke-width="1.2" stroke-linecap="round" />
+      <!-- Golden Spadix -->
+      <path d="M32 37 C32.5 29, 33.5 22, 34 16" stroke="url(#spadixGrad)" stroke-width="2.6" stroke-linecap="round" />
+    </svg>
+
+    <h1 class="intro-title">A Sea of Calla Lilies</h1>
+    <p class="intro-subtitle">Drag to look around &nbsp;&middot;&nbsp; Hold anywhere to walk</p>
+    <button id="enter-btn" type="button">Step Into the Garden</button>
+  </div>
+
+  <!-- Tiny Ultra-Subtle 28px Sound Toggle -->
+  <button id="sound-toggle" type="button" aria-label="Toggle Sound" title="Toggle Sound">
+    <svg id="icon-sound-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 5L6 9H2v6h4l5 4V5z" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+    </svg>
+    <svg id="icon-sound-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <path d="M11 5L6 9H2v6h4l5 4V5z" />
+      <line x1="22" y1="9" x2="16" y2="15" />
+      <line x1="16" y1="9" x2="22" y2="15" />
+    </svg>
+  </button>
+
+  <!-- Whisper-Soft Bottom Hint -->
+  <div id="walk-hint">drag to look &nbsp;&middot;&nbsp; hold to walk</div>
+
+  <!-- Poetic Ending Message -->
+  <div id="ending-overlay">
+    <div class="ending-poem">
+      <p class="poem-line" id="line-1">Even if the sky breaks into a thousand stars,</p>
+      <p class="poem-line" id="line-2">and every garden turns to glass and light—</p>
+      <div class="poem-divider" id="poem-divider"></div>
+      <p class="poem-line" id="line-3">every quiet step I ever take,</p>
+      <p class="poem-line" id="line-4">still finds its way back to you.</p>
+    </div>
+  </div>
+
+  <!-- Whisper-Delicate Replay Link -->
+  <button id="replay-link" type="button">walk through the lilies again</button>
+
+  <!-- WebGL Fallback -->
+  <div id="fallback-msg">
+    <p>This 3D garden requires WebGL to bloom. Please open it in a modern browser with WebGL enabled.</p>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    /* =========================================================================
+       1. RENDERER, POST-PROCESSING COMPOSER, SCENE & CAMERA
+       ========================================================================= */
+    const container = document.getElementById('canvas-container');
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+    } catch (e) {
+      document.getElementById('fallback-msg').style.display = 'flex';
+      throw e;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2('#d6eafc', 0.017);
+
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.08, 380);
+    scene.add(camera);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.34,
+      0.56,
+      0.82
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // World groups for clean transition from live meadow to 3D crystal shatter finale
+    const meadowWorld = new THREE.Group();
+    scene.add(meadowWorld);
+
+    const finaleWorld = new THREE.Group();
+    finaleWorld.visible = false;
+    scene.add(finaleWorld);
+
+    /* =========================================================================
+       2. FLAT ENDLESS MEADOW PLAIN (ZERO MOUNTAINS, SEAMLESSLY TILING GROUND)
+       ========================================================================= */
+    function createMeadowGroundPBR() {
+      const size = 1024;
+      const cMap = document.createElement('canvas');
+      const cBump = document.createElement('canvas');
+      const cRough = document.createElement('canvas');
+      cMap.width = cMap.height = size;
+      cBump.width = cBump.height = size;
+      cRough.width = cRough.height = size;
+      const ctx = cMap.getContext('2d');
+      const bCtx = cBump.getContext('2d');
+      const rCtx = cRough.getContext('2d');
+
+      ctx.fillStyle = '#18311b';
+      ctx.fillRect(0, 0, size, size);
+      bCtx.fillStyle = '#787878';
+      bCtx.fillRect(0, 0, size, size);
+      rCtx.fillStyle = '#e2e2e2';
+      rCtx.fillRect(0, 0, size, size);
+
+      // Rich moist meadow loam, mossy turf patches & organic micro-variation
+      for (let i = 0; i < 14000; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const r = 1.0 + Math.random() * 6.5;
+        const p = Math.random();
+        ctx.fillStyle =
+          p < 0.40 ? 'rgba(30, 64, 30, 0.45)' :
+          p < 0.72 ? 'rgba(16, 38, 19, 0.50)' :
+          p < 0.90 ? 'rgba(50, 78, 38, 0.34)' :
+          'rgba(44, 33, 24, 0.40)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        bCtx.fillStyle = p < 0.5 ? 'rgba(205,205,205,0.22)' : 'rgba(52,52,52,0.22)';
+        bCtx.beginPath();
+        bCtx.arc(x, y, r * 0.85, 0, Math.PI * 2);
+        bCtx.fill();
+
+        rCtx.fillStyle = p < 0.35 ? 'rgba(180,180,180,0.22)' : 'rgba(245,245,245,0.22)';
+        rCtx.beginPath();
+        rCtx.arc(x, y, r, 0, Math.PI * 2);
+        rCtx.fill();
+      }
+
+      // Tiny fallen ivory & maroon Calla Lily petal flecks
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const isMaroon = Math.random() < 0.46;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.random() * Math.PI * 2);
+        ctx.fillStyle = isMaroon ? 'rgba(116, 18, 48, 0.44)' : 'rgba(248, 242, 232, 0.40)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.2 + Math.random() * 3.0, 5.0 + Math.random() * 5.0, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const map = new THREE.CanvasTexture(cMap);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(60, 60);
+      map.colorSpace = THREE.SRGBColorSpace;
+
+      const bumpMap = new THREE.CanvasTexture(cBump);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      bumpMap.repeat.set(60, 60);
+
+      const roughnessMap = new THREE.CanvasTexture(cRough);
+      roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+      roughnessMap.repeat.set(60, 60);
+
+      return { map, bumpMap, roughnessMap };
+    }
+
+    const groundPBR = createMeadowGroundPBR();
+    const groundMat = new THREE.MeshStandardMaterial({
+      map: groundPBR.map,
+      bumpMap: groundPBR.bumpMap,
+      bumpScale: 0.032,
+      roughnessMap: groundPBR.roughnessMap,
+      roughness: 0.92,
+      metalness: 0.02
+    });
+    const GROUND_SIZE = 320;
+    const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE), groundMat);
+    groundMesh.rotation.x = -Math.PI / 2;
+    groundMesh.position.y = 0;
+    meadowWorld.add(groundMesh);
+
+    /* =========================================================================
+       3. ATMOSPHERIC SKY DOME + MOVING SUN + PEARL MOON + 3,000 STARS + NEBULA
+       ========================================================================= */
+    const skyUniforms = {
+      uTime: { value: 0 },
+      uTopColor: { value: new THREE.Color('#2868ba') },
+      uMidColor: { value: new THREE.Color('#7fb9ee') },
+      uHorizonColor: { value: new THREE.Color('#eaf5ff') },
+      uSunDir: { value: new THREE.Vector3(0.14, 0.64, -0.76).normalize() },
+      uSunColor: { value: new THREE.Color('#fff9e6') },
+      uSunIntensity: { value: 1.0 },
+      uMoonDir: { value: new THREE.Vector3(-0.18, -0.35, -0.92).normalize() },
+      uMoonIntensity: { value: 0.0 },
+      uCloudOpacity: { value: 0.42 },
+      uCloudColor: { value: new THREE.Color('#ffffff') },
+      uNebulaMix: { value: 0.0 }
+    };
+
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(300, 48, 32),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: skyUniforms,
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uTopColor;
+          uniform vec3 uMidColor;
+          uniform vec3 uHorizonColor;
+          uniform vec3 uSunDir;
+          uniform vec3 uSunColor;
+          uniform float uSunIntensity;
+          uniform vec3 uMoonDir;
+          uniform float uMoonIntensity;
+          uniform float uCloudOpacity;
+          uniform vec3 uCloudColor;
+          uniform float uNebulaMix;
+          varying vec3 vDir;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+          }
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }
+          float fbm(vec2 p) {
+            float v = 0.0;
+            float a = 0.5;
+            for (int i = 0; i < 4; i++) {
+              v += a * noise(p);
+              p *= 2.03;
+              a *= 0.5;
+            }
+            return v;
+          }
+
+          void main() {
+            float y = max(0.0, vDir.y);
+            vec3 sky = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.22, y));
+            sky = mix(sky, uTopColor, smoothstep(0.16, 0.78, y));
+
+            // Soft drifting clouds during morning & golden hour
+            if (uCloudOpacity > 0.01 && vDir.y > 0.02) {
+              vec2 cUV = vDir.xz / (vDir.y + 0.18) * 1.15 + vec2(uTime * 0.007, uTime * 0.003);
+              float c = fbm(cUV);
+              float mask = smoothstep(0.47, 0.76, c) * smoothstep(0.02, 0.22, vDir.y) * uCloudOpacity;
+              sky = mix(sky, uCloudColor, mask);
+            }
+
+            // Sun disc + warm atmospheric Mie halo
+            float sDot = max(0.0, dot(vDir, normalize(uSunDir)));
+            float sunDisc = smoothstep(0.9985, 0.9994, sDot);
+            float sunHalo = pow(sDot, 16.0) * 0.56 + pow(sDot, 4.0) * 0.24;
+            sky += uSunColor * (sunDisc * 2.1 + sunHalo) * uSunIntensity;
+
+            // Luminous Pearl Full Moon + silver-blue halo
+            float mDot = max(0.0, dot(vDir, normalize(uMoonDir)));
+            float moonDisc = smoothstep(0.9980, 0.9991, mDot);
+            float moonHalo = pow(mDot, 26.0) * 0.54 + pow(mDot, 7.0) * 0.17;
+            sky += vec3(0.95, 0.97, 1.0) * (moonDisc * 1.7 + moonHalo) * uMoonIntensity;
+
+            // Deep Cosmic Velvet Nebula + Swirling Milky Way for Finale
+            if (uNebulaMix > 0.001) {
+              vec2 nUV = vDir.xy * 2.3 + vec2(vDir.z * 1.15 + uTime * 0.014, uTime * 0.009);
+              float n1 = fbm(nUV);
+              float n2 = fbm(nUV * 1.85 - vec2(uTime * 0.011, -uTime * 0.007));
+              vec3 deepSpace = vec3(0.014, 0.011, 0.032);
+              vec3 maroonNeb = vec3(0.28, 0.038, 0.13) * smoothstep(0.30, 0.82, n1);
+              vec3 indigoNeb = vec3(0.055, 0.095, 0.28) * smoothstep(0.36, 0.84, n2);
+              vec3 goldDust = vec3(0.36, 0.24, 0.14) * smoothstep(0.56, 0.90, n1 * n2 * 1.65);
+              vec3 nebula = deepSpace + maroonNeb + indigoNeb + goldDust;
+              sky = mix(sky, nebula, uNebulaMix);
+            }
+
+            gl_FragColor = vec4(sky, 1.0);
+          }
+        `
+      })
+    );
+    scene.add(skyDome);
+
+    // 3,000 Twinkling Stars & Subtle Milky Way Band
+    const STAR_COUNT = 3000;
+    const starPos = new Float32Array(STAR_COUNT * 3);
+    const starSeed = new Float32Array(STAR_COUNT);
+    const starColor = new Float32Array(STAR_COUNT * 3);
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const r = 225 + Math.random() * 25;
+      let theta = Math.random() * Math.PI * 2;
+      let phi = Math.acos(-0.35 + Math.random() * 1.35);
+
+      // 36% form a soft diagonal Milky Way ribbon
+      if (i < STAR_COUNT * 0.36) {
+        const bandU = (Math.random() - 0.5) * 3.1;
+        const spread = (Math.random() - 0.5) * 0.30;
+        theta = -Math.PI * 0.5 + bandU;
+        phi = Math.acos(THREE.MathUtils.clamp(0.42 + Math.sin(bandU) * 0.38 + spread, 0.04, 0.98));
+      }
+
+      starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[i * 3 + 1] = r * Math.cos(phi);
+      starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      starSeed[i] = Math.random() * 10.0;
+
+      const tint = Math.random();
+      if (tint < 0.28) {
+        starColor[i * 3] = 1.0; starColor[i * 3 + 1] = 0.89; starColor[i * 3 + 2] = 0.72;
+      } else if (tint < 0.58) {
+        starColor[i * 3] = 0.84; starColor[i * 3 + 1] = 0.92; starColor[i * 3 + 2] = 1.0;
+      } else {
+        starColor[i * 3] = 1.0; starColor[i * 3 + 1] = 0.98; starColor[i * 3 + 2] = 0.96;
+      }
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('aSeed', new THREE.BufferAttribute(starSeed, 1));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starColor, 3));
+
+    const starUniforms = { uTime: { value: 0 }, uAlpha: { value: 0.0 } };
+    const starField = new THREE.Points(
+      starGeo,
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        fog: false,
+        vertexColors: true,
+        blending: THREE.AdditiveBlending,
+        uniforms: starUniforms,
+        vertexShader: `
+          attribute float aSeed;
+          uniform float uTime;
+          varying float vTwinkle;
+          varying vec3 vColor;
+          void main() {
+            vColor = color;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            float sz = 1.2 + fract(aSeed * 3.17) * 2.5;
+            gl_PointSize = sz * (140.0 / max(10.0, -mv.z));
+            vTwinkle = 0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * (1.2 + fract(aSeed * 1.9) * 2.4) + aSeed * 6.28));
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform float uAlpha;
+          varying float vTwinkle;
+          varying vec3 vColor;
+          void main() {
+            float d = length(gl_PointCoord - 0.5);
+            float a = smoothstep(0.5, 0.04, d) * vTwinkle * uAlpha;
+            gl_FragColor = vec4(vColor, a);
+          }
+        `
+      })
+    );
+    scene.add(starField);
+
+    const hemiLight = new THREE.HemisphereLight('#b8dcff', '#254528', 1.18);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight('#fff5db', 2.35);
+    sunLight.position.set(14, 48, -50);
+    scene.add(sunLight);
+
+    /* =========================================================================
+       4. 1024x1024 PROCEDURAL BOTANICAL PBR TEXTURES
+       ========================================================================= */
+    function createSoftGlowTexture(c1, c2) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, c1);
+      g.addColorStop(0.4, c2);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createSpathePBR(variety) {
+      const size = 1024;
+      const cMap = document.createElement('canvas');
+      const cBump = document.createElement('canvas');
+      const cRough = document.createElement('canvas');
+      cMap.width = cMap.height = size;
+      cBump.width = cBump.height = size;
+      cRough.width = cRough.height = size;
+      const ctx = cMap.getContext('2d');
+      const bCtx = cBump.getContext('2d');
+      const rCtx = cRough.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, size, 0, 0);
+      if (variety === 'white') {
+        grad.addColorStop(0.0, '#467c40');
+        grad.addColorStop(0.10, '#96ba74');
+        grad.addColorStop(0.24, '#e8eed8');
+        grad.addColorStop(0.44, '#faf7f0');
+        grad.addColorStop(1.0, '#ffffff');
+      } else if (variety === 'maroon') {
+        grad.addColorStop(0.0, '#1e4224');
+        grad.addColorStop(0.08, '#160107');
+        grad.addColorStop(0.24, '#360312');
+        grad.addColorStop(0.58, '#6a0a26');
+        grad.addColorStop(0.84, '#92163b');
+        grad.addColorStop(1.0, '#b6244e');
+      } else {
+        // Maroon-Blushed Ivory
+        grad.addColorStop(0.0, '#3a6838');
+        grad.addColorStop(0.10, '#440518');
+        grad.addColorStop(0.26, '#861638');
+        grad.addColorStop(0.45, '#f8efe6');
+        grad.addColorStop(0.76, '#fbf5ee');
+        grad.addColorStop(0.90, '#c8486e');
+        grad.addColorStop(1.0, '#6a0a27');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      bCtx.fillStyle = '#808080';
+      bCtx.fillRect(0, 0, size, size);
+
+      // Roughness: waxy slightly glossy near calyx/rim, soft velvety matte in throat
+      const rGrad = rCtx.createLinearGradient(0, size, 0, 0);
+      rGrad.addColorStop(0.0, '#686868');
+      rGrad.addColorStop(0.35, variety === 'maroon' ? '#9e9e9e' : '#787878');
+      rGrad.addColorStop(1.0, variety === 'maroon' ? '#828282' : '#585858');
+      rCtx.fillStyle = rGrad;
+      rCtx.fillRect(0, 0, size, size);
+
+      // Parallel curving monocot botanical veins converging toward the drip-tip
+      const veinCount = 152;
+      for (let i = 0; i < veinCount; i++) {
+        const u = i / veinCount;
+        const x0 = u * size;
+        const xMid = x0 + (size * 0.5 - x0) * 0.26;
+        const xTop = x0 + (size * 0.5 - x0) * 0.60;
+
+        ctx.strokeStyle =
+          variety === 'maroon' ? 'rgba(255, 138, 174, 0.14)' :
+          variety === 'blushed' ? 'rgba(176, 44, 82, 0.15)' :
+          'rgba(210, 202, 186, 0.18)';
+        ctx.lineWidth = (i % 4 === 0) ? 2.2 : 1.0;
+        ctx.beginPath();
+        ctx.moveTo(x0, size);
+        ctx.bezierCurveTo(x0, size * 0.64, xMid, size * 0.30, xTop, 0);
+        ctx.stroke();
+
+        bCtx.strokeStyle = (i % 4 === 0) ? 'rgba(240, 240, 240, 0.48)' : 'rgba(196, 196, 196, 0.25)';
+        bCtx.lineWidth = (i % 4 === 0) ? 2.6 : 1.2;
+        bCtx.beginPath();
+        bCtx.moveTo(x0, size);
+        bCtx.bezierCurveTo(x0, size * 0.64, xMid, size * 0.30, xTop, 0);
+        bCtx.stroke();
+      }
+
+      const map = new THREE.CanvasTexture(cMap);
+      map.colorSpace = THREE.SRGBColorSpace;
+      return {
+        map,
+        bumpMap: new THREE.CanvasTexture(cBump),
+        roughnessMap: new THREE.CanvasTexture(cRough)
+      };
+    }
+
+    function createSpadixPBR() {
+      const size = 256;
+      const cMap = document.createElement('canvas');
+      const cBump = document.createElement('canvas');
+      cMap.width = cMap.height = size;
+      cBump.width = cBump.height = size;
+      const ctx = cMap.getContext('2d');
+      const bCtx = cBump.getContext('2d');
+
+      const g = ctx.createLinearGradient(0, size, 0, 0);
+      g.addColorStop(0.0, '#729446');
+      g.addColorStop(0.18, '#d89d1c');
+      g.addColorStop(0.65, '#f4bc26');
+      g.addColorStop(1.0, '#ffd85c');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+
+      bCtx.fillStyle = '#606060';
+      bCtx.fillRect(0, 0, size, size);
+
+      for (let i = 0; i < 4000; i++) {
+        const x = Math.random() * size;
+        const y = Math.random() * size;
+        const r = 1.0 + Math.random() * 2.2;
+        ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255, 238, 150, 0.60)' : 'rgba(186, 118, 12, 0.45)';
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        bCtx.fillStyle = 'rgba(245, 245, 245, 0.70)';
+        bCtx.beginPath();
+        bCtx.arc(x, y, r, 0, Math.PI * 2);
+        bCtx.fill();
+      }
+
+      const map = new THREE.CanvasTexture(cMap);
+      map.colorSpace = THREE.SRGBColorSpace;
+      return { map, bumpMap: new THREE.CanvasTexture(cBump) };
+    }
+
+    function createLeafPBR() {
+      const size = 512;
+      const cMap = document.createElement('canvas');
+      const cBump = document.createElement('canvas');
+      const cRough = document.createElement('canvas');
+      cMap.width = cMap.height = size;
+      cBump.width = cBump.height = size;
+      cRough.width = cRough.height = size;
+      const ctx = cMap.getContext('2d');
+      const bCtx = cBump.getContext('2d');
+      const rCtx = cRough.getContext('2d');
+
+      const g = ctx.createLinearGradient(0, size, 0, 0);
+      g.addColorStop(0.0, '#0d2c1b');
+      g.addColorStop(0.5, '#184e30');
+      g.addColorStop(1.0, '#2a7046');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+
+      bCtx.fillStyle = '#808080';
+      bCtx.fillRect(0, 0, size, size);
+
+      rCtx.fillStyle = '#5c5c5c'; // Glossy waxy cuticle
+      rCtx.fillRect(0, 0, size, size);
+
+      // Sunken central midrib
+      ctx.strokeStyle = 'rgba(162, 228, 180, 0.48)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(256, 512);
+      ctx.lineTo(256, 0);
+      ctx.stroke();
+
+      bCtx.strokeStyle = '#ffffff';
+      bCtx.lineWidth = 7;
+      bCtx.beginPath();
+      bCtx.moveTo(256, 512);
+      bCtx.lineTo(256, 0);
+      bCtx.stroke();
+
+      // Curving lateral veins
+      for (let i = 1; i < 20; i++) {
+        const y = 512 - (i / 20) * 512;
+        for (const s of [-1, 1]) {
+          ctx.strokeStyle = 'rgba(142, 214, 166, 0.26)';
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(256, y);
+          ctx.quadraticCurveTo(256 + s * 115, y - 18, 256 + s * 245, y - 62);
+          ctx.stroke();
+
+          bCtx.strokeStyle = 'rgba(225, 225, 225, 0.50)';
+          bCtx.lineWidth = 2.4;
+          bCtx.beginPath();
+          bCtx.moveTo(256, y);
+          bCtx.quadraticCurveTo(256 + s * 115, y - 18, 256 + s * 245, y - 62);
+          bCtx.stroke();
+        }
+      }
+
+      // Authentic Zantedeschia translucent silver-white leaf speckles
+      for (let i = 0; i < 135; i++) {
+        const sx = 55 + Math.random() * 402;
+        const sy = 45 + Math.random() * 420;
+        ctx.fillStyle = 'rgba(232, 250, 232, 0.32)';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, 1.8 + Math.random() * 2.6, 4.2 + Math.random() * 6.5, (Math.random() - 0.5) * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const map = new THREE.CanvasTexture(cMap);
+      map.colorSpace = THREE.SRGBColorSpace;
+      return {
+        map,
+        bumpMap: new THREE.CanvasTexture(cBump),
+        roughnessMap: new THREE.CanvasTexture(cRough)
+      };
+    }
+
+    /* =========================================================================
+       5. SEAMLESS 90m×90m TOROIDAL WRAPPING + WIND + PARTING + SSS SHADER
+       ========================================================================= */
+    const TILE_SIZE = 90.0;
+    const TILE_HALF = TILE_SIZE * 0.5;
+
+    const foliageUniforms = {
+      uTime: { value: 0 },
+      uPlayerXZ: { value: new THREE.Vector2(0, 0) },
+      uSunDir: { value: new THREE.Vector3(0.14, 0.64, -0.76).normalize() },
+      uSunColor: { value: new THREE.Color('#fff9e6') },
+      uSSSStrength: { value: 0.48 },
+      uRimStrength: { value: 0.28 },
+      uRimMix: { value: 0.0 }
+    };
+
+    function injectToroidalBotanicalShader(material, windAmp, sssHex, dayRimHex, nightRimHex, isPetal = false) {
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = foliageUniforms.uTime;
+        shader.uniforms.uPlayerXZ = foliageUniforms.uPlayerXZ;
+        shader.uniforms.uSunDir = foliageUniforms.uSunDir;
+        shader.uniforms.uSunColor = foliageUniforms.uSunColor;
+        shader.uniforms.uSSSStrength = foliageUniforms.uSSSStrength;
+        shader.uniforms.uRimStrength = foliageUniforms.uRimStrength;
+        shader.uniforms.uRimMix = foliageUniforms.uRimMix;
+        shader.uniforms.uTile = { value: TILE_SIZE };
+        shader.uniforms.uHalf = { value: TILE_HALF };
+        shader.uniforms.uWindAmp = { value: windAmp };
+        shader.uniforms.uSSSColor = { value: new THREE.Color(sssHex) };
+        shader.uniforms.uDayRim = { value: new THREE.Color(dayRimHex) };
+        shader.uniforms.uNightRim = { value: new THREE.Color(nightRimHex) };
+
+        shader.vertexShader = `
+          attribute vec2 aOrigin;
+          uniform float uTime;
+          uniform vec2 uPlayerXZ;
+          uniform float uTile;
+          uniform float uHalf;
+          uniform float uWindAmp;
+          varying vec3 vWorldPos;
+          varying float vHeightNorm;
+        ` + shader.vertexShader;
+
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+            #include <begin_vertex>
+            vHeightNorm = clamp(position.y / 1.32, 0.0, 1.0);
+
+            // Seamless toroidal world-anchored wrapping around player XZ
+            vec2 relXZ = mod(aOrigin - uPlayerXZ + uHalf, uTile) - uHalf;
+            vec2 worldXZ = uPlayerXZ + relXZ;
+
+            // Smooth horizon-edge scale fade (40m -> 45m) so zero popping occurs at wrap boundary
+            float edgeDist = max(abs(relXZ.x), abs(relXZ.y));
+            float edgeFade = 1.0 - smoothstep(39.5, 44.8, edgeDist);
+            transformed *= edgeFade;
+
+            // Multi-harmonic rolling meadow breeze waves
+            float swayW = pow(max(0.0, position.y), 1.18);
+            float wave = sin(uTime * 1.36 + worldXZ.x * 0.16 + worldXZ.y * 0.14)
+                       + 0.48 * sin(uTime * 2.32 + worldXZ.x * 0.35 - worldXZ.y * 0.28);
+            transformed.x += wave * uWindAmp * swayW;
+            transformed.z += wave * uWindAmp * 0.55 * swayW;
+
+            // Soft interactive parting around the viewer's feet (~1.42m radius)
+            float pDist = length(relXZ);
+            if (pDist < 1.42) {
+              float push = (1.0 - smoothstep(0.0, 1.42, pDist)) * 0.66 * pow(max(0.0, position.y), 1.05);
+              vec2 pushDir = relXZ / max(0.001, pDist);
+              transformed.x += pushDir.x * push;
+              transformed.z += pushDir.y * push;
+              transformed.y -= push * 0.22;
+            }
+          `
+        );
+
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <project_vertex>',
+          `
+            vec4 mvPosition = vec4( transformed, 1.0 );
+            #ifdef USE_INSTANCING
+              mvPosition = instanceMatrix * mvPosition;
+            #endif
+            mvPosition.x += worldXZ.x;
+            mvPosition.z += worldXZ.y;
+            vWorldPos = (modelMatrix * mvPosition).xyz;
+            mvPosition = modelViewMatrix * mvPosition;
+            gl_Position = projectionMatrix * mvPosition;
+          `
+        );
+
+        shader.fragmentShader = `
+          uniform vec3 uSunDir;
+          uniform vec3 uSunColor;
+          uniform float uSSSStrength;
+          uniform float uRimStrength;
+          uniform float uRimMix;
+          uniform vec3 uSSSColor;
+          uniform vec3 uDayRim;
+          uniform vec3 uNightRim;
+          varying vec3 vWorldPos;
+          varying float vHeightNorm;
+        ` + shader.fragmentShader;
+
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <dithering_fragment>',
+          `
+            vec3 vDir = normalize(vViewPosition);
+            float fres = pow(1.0 - abs(dot(normalize(normal), vDir)), ${isPetal ? '2.05' : '2.85'});
+            vec3 rimCol = mix(uDayRim, uNightRim, uRimMix);
+            gl_FragColor.rgb += rimCol * fres * uRimStrength;
+
+            ${isPetal ? `
+              vec3 viewW = normalize(cameraPosition - vWorldPos);
+              float backLight = pow(clamp(dot(viewW, -normalize(uSunDir)), 0.0, 1.0), 2.7);
+              float thinness = smoothstep(0.40, 1.0, vHeightNorm);
+              gl_FragColor.rgb += uSSSColor * uSunColor * (backLight * 0.90 + 0.14) * thinness * uSSSStrength;
+            ` : ''}
+            #include <dithering_fragment>
+          `
+        );
+      };
+      return material;
+    }
+
+    /* =========================================================================
+       6. ULTRA-DETAILED PARAMETRIC GEOMETRIES
+       ========================================================================= */
+    // 40×32 High-Detail Parametric Calla Lily Spathe (~1.55-turn spiral wrap)
+    function createCallaSpatheGeo(uSegs = 40, vSegs = 32) {
+      const geo = new THREE.BufferGeometry();
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      for (let iv = 0; iv <= vSegs; iv++) {
+        const v = iv / vSegs;
+        for (let iu = 0; iu <= uSegs; iu++) {
+          const u = iu / uSegs;
+          // ~1.55 turns of tight spiral overlap at base opening into asymmetrical chalice
+          const theta = (u - 0.5) * Math.PI * 3.10;
+
+          const centerAlign = Math.max(0, Math.cos((u - 0.5) * Math.PI * 1.12));
+          const backFactor = Math.pow(centerAlign, 1.50);
+          const tipPeak = Math.pow(centerAlign, 5.8);
+
+          const maxH = 0.24 + 0.26 * backFactor + 0.19 * tipPeak;
+          let y = v * maxH;
+
+          const baseR = 0.015;
+          const chalice = Math.sin(v * Math.PI * 0.82) * 0.112;
+          const lipFlare = Math.pow(Math.max(0, v - 0.52) / 0.48, 1.85) * 0.102;
+          const tipPinch = 1.0 - tipPeak * Math.pow(Math.max(0, v - 0.46) / 0.54, 1.65) * 0.86;
+          const spiralOffset = u * 0.020 * (1.0 - v * 0.54);
+
+          const fluting = Math.sin(u * Math.PI * 30.0) * 0.0024 * Math.sin(v * Math.PI);
+          const rimRuffle = Math.sin(u * Math.PI * 10.0) * 0.0046 * Math.pow(v, 3.0);
+
+          const r = (baseR + chalice + lipFlare) * tipPinch + spiralOffset + fluting;
+          let x = Math.sin(theta) * r;
+          let z = Math.cos(theta) * r;
+
+          // Outward-rolled margin lip & gracefully recurved acuminate drip-tip
+          if (v > 0.64) {
+            const ct = (v - 0.64) / 0.36;
+            const curlOut = ct * ct * (0.052 + 0.098 * tipPeak);
+            x += Math.sin(theta) * curlOut;
+            z += Math.cos(theta) * curlOut;
+            y -= ct * ct * (0.022 + 0.068 * tipPeak) - rimRuffle;
+          }
+
+          positions.push(x + 0.045, y + 0.85, z + 0.055);
+          uvs.push(u, v);
+        }
+      }
+
+      for (let iv = 0; iv < vSegs; iv++) {
+        for (let iu = 0; iu < uSegs; iu++) {
+          const a = iv * (uSegs + 1) + iu;
+          const b = a + 1;
+          const c = (iv + 1) * (uSegs + 1) + iu;
+          const d = c + 1;
+          indices.push(a, b, d, a, d, c);
+        }
+      }
+
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // Tightly Spiraled Unopened Calla Lily Bud
+    function createCallaBudGeo() {
+      const geo = new THREE.ConeGeometry(0.036, 0.28, 10, 8, false);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i);
+        const t = (y + 0.14) / 0.28;
+        const twist = t * 2.2;
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        const bulge = Math.sin(t * Math.PI) * 1.15 + 0.25;
+        const nx = (x * Math.cos(twist) - z * Math.sin(twist)) * bulge;
+        const nz = (x * Math.sin(twist) + z * Math.cos(twist)) * bulge;
+        pos.setXYZ(i, nx + 0.032, y + 0.82, nz + 0.038);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const stemGeo = new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.016, 0.44, 0.022),
+        new THREE.Vector3(0.045, 0.87, 0.055)
+      ]),
+      8, 0.013, 6, false
+    );
+
+    const spadixGeo = new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.045, 0.88, 0.056),
+        new THREE.Vector3(0.048, 1.00, 0.063),
+        new THREE.Vector3(0.054, 1.11, 0.072)
+      ]),
+      7, 0.0125, 7, false
+    );
+
+    // Sculpted Sagittate-Cordate Calla Lily Leaf with Basal Lobes & Sunken Midrib
+    function createSagittateLeafGeo() {
+      const geo = new THREE.BufferGeometry();
+      const pos = [], uvs = [], idx = [];
+      const uS = 8, vS = 10;
+      for (let iv = 0; iv <= vS; iv++) {
+        const v = iv / vS;
+        for (let iu = 0; iu <= uS; iu++) {
+          const u = iu / uS;
+          const side = (u - 0.5) * 2.0;
+          const w = Math.sin(Math.pow(v, 0.58) * Math.PI) * 0.24;
+          const x = side * w;
+          const lobe = (1.0 - Math.min(1, v * 3.5)) * Math.pow(Math.abs(side), 1.32) * 0.12;
+          const z = v * 0.68 - lobe;
+          const midribTrough = Math.abs(side) * 0.044;
+          const ruffle = Math.sin(v * Math.PI * 5.0) * 0.013 * Math.abs(side);
+          const y = 0.22 + Math.sin(v * Math.PI * 0.84) * 0.27 - v * v * 0.21 + midribTrough + ruffle;
+          pos.push(x, y, z);
+          uvs.push(u, v);
+        }
+      }
+      for (let iv = 0; iv < vS; iv++) {
+        for (let iu = 0; iu < uS; iu++) {
+          const a = iv * (uS + 1) + iu;
+          const b = a + 1;
+          const c = (iv + 1) * (uS + 1) + iu;
+          const d = c + 1;
+          idx.push(a, b, d, a, d, c);
+        }
+      }
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // 5-Blade Multi-Segment Curved Grass Tuft (36,000 tufts = 180,000 sculpted curved blades!)
+    function createFiveBladeGrassTuftGeo() {
+      const pos = [], cols = [], idx = [];
+      const blades = [
+        { ang: 0.0,  lean: 0.15, h: 0.48, w: 0.022, ox:  0.000, oz:  0.000 },
+        { ang: 1.26, lean: 0.19, h: 0.40, w: 0.019, ox:  0.022, oz:  0.014 },
+        { ang: 2.51, lean: 0.16, h: 0.44, w: 0.020, ox: -0.018, oz:  0.020 },
+        { ang: 3.77, lean: 0.20, h: 0.36, w: 0.018, ox: -0.022, oz: -0.016 },
+        { ang: 5.03, lean: 0.17, h: 0.43, w: 0.019, ox:  0.018, oz: -0.020 }
+      ];
+      const rootCol = new THREE.Color('#0e2815');
+      const midCol  = new THREE.Color('#245d2d');
+      const tipCol  = new THREE.Color('#7ca648');
+      const tmpCol  = new THREE.Color();
+
+      let vOffset = 0;
+      const segs = 4;
+
+      for (const b of blades) {
+        const ca = Math.cos(b.ang), sa = Math.sin(b.ang);
+        for (let s = 0; s <= segs; s++) {
+          const t = s / segs;
+          const halfW = b.w * (1.0 - t * 0.92);
+          const y = t * b.h;
+          const bend = t * t * b.lean;
+          const bx = b.ox + ca * bend;
+          const bz = b.oz + sa * bend;
+
+          if (t < 0.55) {
+            tmpCol.copy(rootCol).lerp(midCol, t / 0.55);
+          } else {
+            tmpCol.copy(midCol).lerp(tipCol, (t - 0.55) / 0.45);
+          }
+
+          pos.push(bx - sa * halfW, y, bz + ca * halfW);
+          pos.push(bx + sa * halfW, y, bz - ca * halfW);
+          cols.push(tmpCol.r, tmpCol.g, tmpCol.b, tmpCol.r, tmpCol.g, tmpCol.b);
+
+          if (s < segs) {
+            const a = vOffset + s * 2;
+            idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+          }
+        }
+        vOffset += (segs + 1) * 2;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const whitePBR = createSpathePBR('white');
+    const maroonPBR = createSpathePBR('maroon');
+    const blushedPBR = createSpathePBR('blushed');
+    const spadixPBR = createSpadixPBR();
+    const leafPBR = createLeafPBR();
+
+    const spatheGeo = createCallaSpatheGeo(40, 32);
+    const budGeo = createCallaBudGeo();
+    const leafGeo = createSagittateLeafGeo();
+    const grassTuftGeo = createFiveBladeGrassTuftGeo();
+
+    const matWhite = injectToroidalBotanicalShader(new THREE.MeshStandardMaterial({
+      map: whitePBR.map, bumpMap: whitePBR.bumpMap, bumpScale: 0.008,
+      roughnessMap: whitePBR.roughnessMap, roughness: 0.85, metalness: 0.02, side: THREE.DoubleSide
+    }), 0.055, '#ffe8b8', '#fff8e8', '#d8e9ff', true);
+
+    const matMaroon = injectToroidalBotanicalShader(new THREE.MeshStandardMaterial({
+      map: maroonPBR.map, bumpMap: maroonPBR.bumpMap, bumpScale: 0.009,
+      roughnessMap: maroonPBR.roughnessMap, roughness: 0.90, metalness: 0.03, side: THREE.DoubleSide
+    }), 0.055, '#eb2452', '#ff5878', '#ef3f72', true);
+
+    const matBlushed = injectToroidalBotanicalShader(new THREE.MeshStandardMaterial({
+      map: blushedPBR.map, bumpMap: blushedPBR.bumpMap, bumpScale: 0.008,
+      roughnessMap: blushedPBR.roughnessMap, roughness: 0.86, metalness: 0.02, side: THREE.DoubleSide
+    }), 0.055, '#ff8aa8', '#ffc4d4', '#ff92b4', true);
+
+    const matStem = injectToroidalBotanicalShader(new THREE.MeshStandardMaterial({
+      color: '#1f5a33', roughness: 0.46
+    }), 0.055, '#5ca864', '#5ca864', '#2c6b58', false);
+
+    const matSpadix = injectToroidalBotanicalShader(new THREE.MeshStandardMaterial({
+      map: spadixPBR.map, bumpMap: spadixPBR.bumpMap, bumpScale: 0.015,
+      emissive: new THREE.Color('#ffaa14'), emissiveIntensity: 0.36, roughness: 0.55
+    }), 0.055, '#ffd86b', '#ffe082', '#ffca52', true);
+
+    const matLeaf = injectToroidalBotanicalShader(new THREE.MeshStandardMaterial({
+      map: leafPBR.map, bumpMap: leafPBR.bumpMap, bumpScale: 0.012,
+      roughnessMap: leafPBR.roughnessMap, roughness: 0.55, metalness: 0.03, side: THREE.DoubleSide
+    }), 0.044, '#54a862', '#82d896', '#3a8468', false);
+
+    const matGrass = injectToroidalBotanicalShader(new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.68, metalness: 0.02, side: THREE.DoubleSide
+    }), 0.072, '#86c458', '#bce686', '#4a8e6c', false);
+
+    /* =========================================================================
+       7. POPULATE 7,500+ CALLA LILIES, 1,200 BUDS, 14,000 LEAVES, 36,000 GRASS TUFTS
+       ========================================================================= */
+    function buildToroidalInstanced(geo, mat, items) {
+      if (!items.length) return null;
+      const instGeo = geo.clone();
+      const origins = new Float32Array(items.length * 2);
+      const mesh = new THREE.InstancedMesh(instGeo, mat, items.length);
+      const dummy = new THREE.Object3D();
+
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        origins[i * 2] = it.x;
+        origins[i * 2 + 1] = it.z;
+        dummy.position.set(0, it.y, 0);
+        dummy.rotation.set(it.rx, it.ry, it.rz);
+        dummy.scale.set(it.sx, it.sy, it.sz);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      }
+      instGeo.setAttribute('aOrigin', new THREE.InstancedBufferAttribute(origins, 2));
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.frustumCulled = false;
+      meadowWorld.add(mesh);
+      return mesh;
+    }
+
+    // Organic botanical cluster centers across the 90m×90m toroidal tile
+    const LILY_TOTAL = 7600;
+    const CLUSTER_COUNT = 950;
+    const clusters = [];
+    for (let c = 0; c < CLUSTER_COUNT; c++) {
+      clusters.push({
+        x: (Math.random() - 0.5) * TILE_SIZE,
+        z: (Math.random() - 0.5) * TILE_SIZE,
+        bias: Math.random()
+      });
+    }
+
+    const whiteItems = [], maroonItems = [], blushedItems = [], allLilies = [];
+    const budMaroon = [], budWhite = [], leafItems = [], grassItems = [];
+
+    for (let i = 0; i < LILY_TOTAL; i++) {
+      const cl = clusters[i % CLUSTER_COUNT];
+      const ang = Math.random() * Math.PI * 2;
+      const rad = Math.pow(Math.random(), 0.72) * 2.6;
+      const x = cl.x + Math.cos(ang) * rad;
+      const z = cl.z + Math.sin(ang) * rad;
+      const sc = 0.64 + Math.random() * 0.58; // Knee-to-waist high
+
+      const item = {
+        x, y: -0.04, z,
+        rx: (Math.random() - 0.5) * 0.24,
+        ry: Math.random() * Math.PI * 2,
+        rz: (Math.random() - 0.5) * 0.24,
+        sx: sc * (0.9 + Math.random() * 0.22),
+        sy: sc * (0.9 + Math.random() * 0.24),
+        sz: sc * (0.9 + Math.random() * 0.22)
+      };
+
+      const vRoll = Math.random() * 0.65 + cl.bias * 0.35;
+      if (vRoll < 0.44) maroonItems.push(item);
+      else if (vRoll < 0.86) whiteItems.push(item);
+      else blushedItems.push(item);
+      allLilies.push(item);
+    }
+
+    // 1,200 Unopened Calla Buds nestled in the clumps
+    for (let i = 0; i < 1200; i++) {
+      const cl = clusters[i % CLUSTER_COUNT];
+      const ang = Math.random() * Math.PI * 2;
+      const rad = Math.random() * 1.6;
+      const sc = 0.68 + Math.random() * 0.44;
+      const item = {
+        x: cl.x + Math.cos(ang) * rad,
+        y: -0.04,
+        z: cl.z + Math.sin(ang) * rad,
+        rx: (Math.random() - 0.5) * 0.22,
+        ry: Math.random() * Math.PI * 2,
+        rz: (Math.random() - 0.5) * 0.22,
+        sx: sc, sy: sc, sz: sc
+      };
+      if (Math.random() < 0.5) budMaroon.push(item);
+      else budWhite.push(item);
+    }
+
+    // 14,000 Sagittate Calla Lily Leaves in natural clumps around the flower stems
+    for (let i = 0; i < 14000; i++) {
+      const cl = clusters[i % CLUSTER_COUNT];
+      const ang = Math.random() * Math.PI * 2;
+      const rad = Math.pow(Math.random(), 0.78) * 2.9;
+      const sc = 0.62 + Math.random() * 0.68;
+      leafItems.push({
+        x: cl.x + Math.cos(ang) * rad,
+        y: -0.03,
+        z: cl.z + Math.sin(ang) * rad,
+        rx: (Math.random() - 0.5) * 0.26,
+        ry: Math.random() * Math.PI * 2,
+        rz: (Math.random() - 0.5) * 0.26,
+        sx: sc, sy: sc * (0.85 + Math.random() * 0.3), sz: sc
+      });
+    }
+
+    // 36,000 Multi-Blade 5-Blade Grass Tufts (180,000 curved grass blades!)
+    for (let i = 0; i < 36000; i++) {
+      const sc = 0.65 + Math.random() * 0.85;
+      grassItems.push({
+        x: (Math.random() - 0.5) * TILE_SIZE,
+        y: -0.02,
+        z: (Math.random() - 0.5) * TILE_SIZE,
+        rx: (Math.random() - 0.5) * 0.14,
+        ry: Math.random() * Math.PI * 2,
+        rz: (Math.random() - 0.5) * 0.14,
+        sx: sc * (0.85 + Math.random() * 0.35),
+        sy: sc * (0.80 + Math.random() * 0.55),
+        sz: sc * (0.85 + Math.random() * 0.35)
+      });
+    }
+
+    buildToroidalInstanced(spatheGeo, matMaroon, maroonItems);
+    buildToroidalInstanced(spatheGeo, matWhite, whiteItems);
+    buildToroidalInstanced(spatheGeo, matBlushed, blushedItems);
+    buildToroidalInstanced(stemGeo, matStem, allLilies);
+    buildToroidalInstanced(spadixGeo, matSpadix, allLilies);
+    buildToroidalInstanced(budGeo, matMaroon, budMaroon);
+    buildToroidalInstanced(budGeo, matWhite, budWhite);
+    buildToroidalInstanced(leafGeo, matLeaf, leafItems);
+    buildToroidalInstanced(grassTuftGeo, matGrass, grassItems);
+
+    /* =========================================================================
+       8. LIVING ATMOSPHERE: BUTTERFLIES, DEWDROP SPARKLES, POLLEN & 460 FIREFLIES
+       ========================================================================= */
+    // Animated 3D Morning Butterflies
+    const BUTTERFLY_COUNT = 26;
+    const butterflies = [];
+    const bfGroup = new THREE.Group();
+    meadowWorld.add(bfGroup);
+
+    const wingGeo = new THREE.PlaneGeometry(0.085, 0.068);
+    wingGeo.translate(0.042, 0, 0);
+    const bfMatWhite = new THREE.MeshBasicMaterial({ color: '#fffdf7', side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+    const bfMatCream = new THREE.MeshBasicMaterial({ color: '#ffecc8', side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+
+    for (let i = 0; i < BUTTERFLY_COUNT; i++) {
+      const g = new THREE.Group();
+      const m = i % 2 === 0 ? bfMatWhite : bfMatCream;
+      const lw = new THREE.Mesh(wingGeo, m);
+      const rw = new THREE.Mesh(wingGeo, m);
+      rw.scale.x = -1;
+      g.add(lw, rw);
+      const bx = (Math.random() - 0.5) * 28;
+      const bz = (Math.random() - 0.5) * 28;
+      const by = 0.75 + Math.random() * 1.4;
+      g.position.set(bx, by, bz);
+      bfGroup.add(g);
+      butterflies.push({
+        group: g, lw, rw,
+        ox: bx, oz: bz, baseY: by,
+        speed: 0.55 + Math.random() * 0.75,
+        phase: Math.random() * Math.PI * 2,
+        rad: 1.6 + Math.random() * 2.8
+      });
+    }
+
+    // Glistening Hero Dewdrop Micro-Sparkles near nearby blooms (Morning & Moonlight)
+    const DEW_COUNT = 260;
+    const dewPos = new Float32Array(DEW_COUNT * 3);
+    const dewSeed = new Float32Array(DEW_COUNT);
+    for (let i = 0; i < DEW_COUNT; i++) {
+      dewPos[i * 3] = (Math.random() - 0.5) * 28;
+      dewPos[i * 3 + 1] = 0.55 + Math.random() * 0.78;
+      dewPos[i * 3 + 2] = (Math.random() - 0.5) * 28;
+      dewSeed[i] = Math.random() * 10.0;
+    }
+    const dewGeo = new THREE.BufferGeometry();
+    dewGeo.setAttribute('position', new THREE.BufferAttribute(dewPos, 3));
+    dewGeo.setAttribute('aSeed', new THREE.BufferAttribute(dewSeed, 1));
+    const dewMat = new THREE.PointsMaterial({
+      size: 0.12,
+      map: createSoftGlowTexture('rgba(255,255,255,1)', 'rgba(220,240,255,0.45)'),
+      transparent: true,
+      opacity: 0.75,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const dewPoints = new THREE.Points(dewGeo, dewMat);
+    meadowWorld.add(dewPoints);
+
+    // 460 Warm Golden Fireflies & Golden Hour Pollen Dust
+    const FIREFLY_COUNT = 460;
+    const ffPos = new Float32Array(FIREFLY_COUNT * 3);
+    const ffBase = new Float32Array(FIREFLY_COUNT * 3);
+    for (let i = 0; i < FIREFLY_COUNT; i++) {
+      const x = (Math.random() - 0.5) * 46;
+      const y = 0.25 + Math.random() * 2.8;
+      const z = (Math.random() - 0.5) * 46;
+      ffPos[i * 3] = ffBase[i * 3] = x;
+      ffPos[i * 3 + 1] = ffBase[i * 3 + 1] = y;
+      ffPos[i * 3 + 2] = ffBase[i * 3 + 2] = z;
+    }
+    const ffGeo = new THREE.BufferGeometry();
+    ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+    const ffMat = new THREE.PointsMaterial({
+      size: 0.24,
+      map: createSoftGlowTexture('rgba(255, 244, 186, 1)', 'rgba(255, 198, 76, 0.45)'),
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const fireflies = new THREE.Points(ffGeo, ffMat);
+    meadowWorld.add(fireflies);
+
+    /* =========================================================================
+       9. ELEVATED 3D VORONOI BEVELED CRYSTAL GLASS WORLD-SHATTER FINALE
+       ========================================================================= */
+    const crackCanvas = document.getElementById('crack-canvas');
+    const crackCtx = crackCanvas.getContext('2d');
+    const flashOverlay = document.getElementById('flash-overlay');
+
+    // Generate 272 Voronoi Crystal Cells in Normalized Screen Space [-1, 1] × [-1, 1]
+    function generateVoronoiCells() {
+      const cols = 17, rows = 16;
+      const seeds = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const sx = -1 + ((c + 0.16 + Math.random() * 0.68) / cols) * 2;
+          const sy = -1 + ((r + 0.16 + Math.random() * 0.68) / rows) * 2;
+          seeds.push({ x: sx, y: sy });
+        }
+      }
+
+      // Sutherland-Hodgman half-plane polygon clipping for exact Voronoi cells
+      const cells = [];
+      for (let i = 0; i < seeds.length; i++) {
+        const s = seeds[i];
+        let poly = [
+          { x: -1, y: -1 },
+          { x:  1, y: -1 },
+          { x:  1, y:  1 },
+          { x: -1, y:  1 }
+        ];
+
+        // Clip against nearby seeds (sorted by distance for speed)
+        const neighbors = [];
+        for (let j = 0; j < seeds.length; j++) {
+          if (i === j) continue;
+          const dx = seeds[j].x - s.x;
+          const dy = seeds[j].y - s.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 0.24) neighbors.push({ s: seeds[j], d2 });
+        }
+        neighbors.sort((a, b) => a.d2 - b.d2);
+
+        for (let n = 0; n < neighbors.length && poly.length >= 3; n++) {
+          const o = neighbors[n].s;
+          const mx = (s.x + o.x) * 0.5;
+          const my = (s.y + o.y) * 0.5;
+          const nx = o.x - s.x;
+          const ny = o.y - s.y;
+
+          const out = [];
+          for (let k = 0; k < poly.length; k++) {
+            const A = poly[k];
+            const B = poly[(k + 1) % poly.length];
+            const da = (A.x - mx) * nx + (A.y - my) * ny;
+            const db = (B.x - mx) * nx + (B.y - my) * ny;
+            if (da <= 0) {
+              out.push(A);
+              if (db > 0) {
+                const t = da / (da - db);
+                out.push({ x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t });
+              }
+            } else if (db <= 0) {
+              const t = da / (da - db);
+              out.push({ x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t });
+            }
+          }
+          poly = out;
+        }
+
+        if (poly.length >= 3) {
+          let cx = 0, cy = 0;
+          for (const p of poly) { cx += p.x; cy += p.y; }
+          cx /= poly.length; cy /= poly.length;
+          const distFromFocus = Math.hypot(cx - 0.0, cy - 0.16);
+          cells.push({ poly, cx, cy, dist: distFromFocus });
+        }
+      }
+      return cells;
+    }
+
+    const voronoiCells = generateVoronoiCells();
+
+    // High-Res Capture RenderTarget for Seamless Live-Frame Shatter
+    let captureRT = new THREE.WebGLRenderTarget(
+      Math.floor(window.innerWidth * dpr),
+      Math.floor(window.innerHeight * dpr),
+      { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }
+    );
+
+    const shardGroup = new THREE.Group();
+    finaleWorld.add(shardGroup);
+    let shardList = [];
+
+    // Build 270+ True 3D Extruded Beveled Crystal Glass Shards
+    function buildCrystalShards(capturedTexture) {
+      // Dispose old shards if replaying
+      for (const s of shardList) {
+        s.mesh.geometry.dispose();
+        shardGroup.remove(s.mesh);
+      }
+      shardList = [];
+
+      // Calculate exact screen plane dimensions at distance D in front of camera
+      const dist = 3.2;
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * dist;
+      const halfW = halfH * camera.aspect;
+
+      const frontMat = new THREE.MeshBasicMaterial({
+        map: capturedTexture,
+        side: THREE.DoubleSide
+      });
+
+      // Iridescent Beveled Crystal Glass Edge Material
+      const edgeMat = new THREE.MeshStandardMaterial({
+        color: '#f2e8ff',
+        emissive: new THREE.Color('#d8a6ff'),
+        emissiveIntensity: 0.42,
+        roughness: 0.12,
+        metalness: 0.85,
+        transparent: true,
+        opacity: 0.88,
+        side: THREE.DoubleSide
+      });
+
+      const thickness = 0.042;
+
+      for (const cell of voronoiCells) {
+        const poly = cell.poly;
+        const n = poly.length;
+        const cxWorld = cell.cx * halfW;
+        const cyWorld = cell.cy * halfH;
+
+        const positions = [];
+        const normals = [];
+        const uvs = [];
+        const frontIndices = [];
+        const edgeIndices = [];
+
+        // Front face vertices (centered at shard origin for clean 3D tumbling)
+        for (let i = 0; i < n; i++) {
+          const px = poly[i].x * halfW - cxWorld;
+          const py = poly[i].y * halfH - cyWorld;
+          positions.push(px, py, thickness * 0.5);
+          normals.push(0, 0, 1);
+          uvs.push(poly[i].x * 0.5 + 0.5, poly[i].y * 0.5 + 0.5);
+        }
+        // Back face vertices (slightly inset for beveled crystal prism look)
+        for (let i = 0; i < n; i++) {
+          const px = (poly[i].x * halfW - cxWorld) * 0.92;
+          const py = (poly[i].y * halfH - cyWorld) * 0.92;
+          positions.push(px, py, -thickness * 0.5);
+          normals.push(0, 0, -1);
+          uvs.push(poly[i].x * 0.5 + 0.5, poly[i].y * 0.5 + 0.5);
+        }
+
+        // Fan triangulate front face
+        for (let i = 1; i < n - 1; i++) {
+          frontIndices.push(0, i, i + 1);
+        }
+
+        // Beveled side edges + back face
+        for (let i = 0; i < n; i++) {
+          const next = (i + 1) % n;
+          const f0 = i, f1 = next;
+          const b0 = n + i, b1 = n + next;
+          edgeIndices.push(f0, b0, b1, f0, b1, f1);
+        }
+        for (let i = 1; i < n - 1; i++) {
+          edgeIndices.push(n, n + i + 1, n + i);
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+
+        const allIdx = [...frontIndices, ...edgeIndices];
+        geo.setIndex(allIdx);
+        geo.addGroup(0, frontIndices.length, 0);
+        geo.addGroup(frontIndices.length, edgeIndices.length, 1);
+        geo.computeVertexNormals();
+
+        const mesh = new THREE.Mesh(geo, [frontMat, edgeMat]);
+        mesh.position.set(cxWorld, cyWorld, -dist);
+        shardGroup.add(mesh);
+
+        const dirX = cell.cx;
+        const dirY = cell.cy - 0.16;
+        const len = Math.max(0.08, Math.hypot(dirX, dirY));
+        const speed = 0.55 + Math.random() * 1.45;
+
+        shardList.push({
+          mesh,
+          basePos: new THREE.Vector3(cxWorld, cyWorld, -dist),
+          vel: new THREE.Vector3(
+            (dirX / len) * speed + (Math.random() - 0.5) * 0.45,
+            (dirY / len) * speed + (Math.random() - 0.5) * 0.45,
+            -(0.65 + Math.random() * 2.4)
+          ),
+          rotVel: new THREE.Vector3(
+            (Math.random() - 0.5) * 1.5,
+            (Math.random() - 0.5) * 1.5,
+            (Math.random() - 0.5) * 1.1
+          ),
+          delay: cell.dist * 0.42, // Staggered shockwave from focal point
+          floatPhase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // 1,200 Luminous Floating 3D Maroon & Ivory Calla Petals for Finale
+    const PETAL_COUNT = 1200;
+    const petalGeo = new THREE.PlaneGeometry(0.16, 0.24, 3, 4);
+    const pAttr = petalGeo.attributes.position;
+    for (let i = 0; i < pAttr.count; i++) {
+      const x = pAttr.getX(i), y = pAttr.getY(i);
+      const taper = 1.0 - Math.abs(y / 0.12) * 0.48;
+      pAttr.setXYZ(i, x * taper, y, Math.sin((x + 0.08) * 14) * 0.025 + y * y * 1.8);
+    }
+    petalGeo.computeVertexNormals();
+
+    const petalMat = new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      roughness: 0.35,
+      metalness: 0.06,
+      emissive: new THREE.Color('#6b1838'),
+      emissiveIntensity: 0.32,
+      side: THREE.DoubleSide
+    });
+    const petalInst = new THREE.InstancedMesh(petalGeo, petalMat, PETAL_COUNT);
+    const petalData = [];
+    const cMaroon = new THREE.Color('#8c143a');
+    const cIvory = new THREE.Color('#fdf6ea');
+    const cRose = new THREE.Color('#d85a82');
+
+    for (let i = 0; i < PETAL_COUNT; i++) {
+      const r = Math.random();
+      petalInst.setColorAt(i, r < 0.46 ? cMaroon : r < 0.88 ? cIvory : cRose);
+      petalData.push({
+        x: (Math.random() - 0.5) * 26,
+        y: -8 + Math.random() * 18,
+        z: -2 - Math.random() * 20,
+        rx: Math.random() * Math.PI * 2,
+        ry: Math.random() * Math.PI * 2,
+        rz: Math.random() * Math.PI * 2,
+        vy: 0.26 + Math.random() * 0.52,
+        swirl: 0.4 + Math.random() * 1.1,
+        phase: Math.random() * Math.PI * 2,
+        scale: 0.6 + Math.random() * 0.9
+      });
+    }
+    petalInst.instanceColor.needsUpdate = true;
+    finaleWorld.add(petalInst);
+
+    // 600 Rising Golden Stardust Embers for Finale
+    const EMBER_COUNT = 600;
+    const emberPos = new Float32Array(EMBER_COUNT * 3);
+    const emberVel = new Float32Array(EMBER_COUNT);
+    for (let i = 0; i < EMBER_COUNT; i++) {
+      emberPos[i * 3] = (Math.random() - 0.5) * 26;
+      emberPos[i * 3 + 1] = -6 + Math.random() * 16;
+      emberPos[i * 3 + 2] = -1.5 - Math.random() * 18;
+      emberVel[i] = 0.25 + Math.random() * 0.55;
+    }
+    const emberGeo = new THREE.BufferGeometry();
+    emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPos, 3));
+    const emberMat = new THREE.PointsMaterial({
+      size: 0.18,
+      map: createSoftGlowTexture('rgba(255, 246, 206, 1)', 'rgba(255, 204, 112, 0.45)'),
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const emberPoints = new THREE.Points(emberGeo, emberMat);
+    finaleWorld.add(emberPoints);
+
+    // Stage 1: Draw Animated Luminous Voronoi Fracture Web on 2D Overlay
+    const sparkParticles = [];
+    function drawCrackWeb(progress) {
+      const w = crackCanvas.width;
+      const h = crackCanvas.height;
+      crackCtx.clearRect(0, 0, w, h);
+
+      const maxR = progress * 1.65;
+      crackCtx.lineCap = 'round';
+      crackCtx.lineJoin = 'round';
+
+      for (const cell of voronoiCells) {
+        if (cell.dist > maxR) continue;
+        const localP = THREE.MathUtils.clamp((maxR - cell.dist) / 0.35, 0, 1);
+        const poly = cell.poly;
+
+        crackCtx.beginPath();
+        for (let i = 0; i < poly.length; i++) {
+          const sx = (poly[i].x * 0.5 + 0.5) * w;
+          const sy = (1.0 - (poly[i].y * 0.5 + 0.5)) * h;
+          if (i === 0) crackCtx.moveTo(sx, sy);
+          else crackCtx.lineTo(sx, sy);
+        }
+        crackCtx.closePath();
+
+        // Outer molten rose-gold halo
+        crackCtx.strokeStyle = `rgba(232, 130, 178, ${localP * 0.34})`;
+        crackCtx.lineWidth = (2.8 + progress * 3.0) * dpr;
+        crackCtx.stroke();
+
+        // Core luminous gold & pearl-white fissure
+        crackCtx.strokeStyle = `rgba(255, 244, 214, ${localP * 0.88})`;
+        crackCtx.lineWidth = (0.9 + progress * 1.2) * dpr;
+        crackCtx.stroke();
+
+        // Spawn delicate prismatic spark particles along newly fracturing seams
+        if (localP > 0.1 && localP < 0.75 && Math.random() < 0.08 && sparkParticles.length < 180) {
+          const p = poly[Math.floor(Math.random() * poly.length)];
+          sparkParticles.push({
+            x: (p.x * 0.5 + 0.5) * w,
+            y: (1.0 - (p.y * 0.5 + 0.5)) * h,
+            vx: (Math.random() - 0.5) * 2.2 * dpr,
+            vy: (-0.8 - Math.random() * 2.2) * dpr,
+            life: 1.0,
+            hue: Math.random() < 0.5 ? '255, 236, 186' : '244, 182, 224'
+          });
+        }
+      }
+
+      // Render prismatic fracture sparks
+      for (let i = sparkParticles.length - 1; i >= 0; i--) {
+        const sp = sparkParticles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= 0.025;
+        if (sp.life <= 0) {
+          sparkParticles.splice(i, 1);
+          continue;
+        }
+        crackCtx.fillStyle = `rgba(${sp.hue}, ${sp.life})`;
+        crackCtx.beginPath();
+        crackCtx.arc(sp.x, sp.y, (1.4 + sp.life * 1.8) * dpr, 0, Math.PI * 2);
+        crackCtx.fill();
+      }
+    }
+
+    /* =========================================================================
+       10. DEEPLY ROMANTIC PROCEDURAL WEB AUDIO SCORE (F MAJOR / D MINOR)
+       ========================================================================= */
+    class RomanticGardenAudio {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.reverb = null;
+        this.muted = false;
+        this.started = false;
+        this.journey = 0;
+        this.mode = 'meadow'; // 'meadow' | 'crack' | 'shatter' | 'coda'
+        this.stepIdx = 0;
+        this.timer = null;
+        this.padOscs = [];
+        this.padGain = null;
+      }
+
+      init() {
+        if (this.started) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.started = true;
+
+        this.master = this.ctx.createGain();
+        this.master.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+        this.master.gain.exponentialRampToValueAtTime(0.75, this.ctx.currentTime + 2.2);
+        this.master.connect(this.ctx.destination);
+
+        // Lush Stereo Convolution Reverb (3.4s warm hall tail)
+        this.reverb = this.ctx.createConvolver();
+        const len = Math.floor(this.ctx.sampleRate * 3.4);
+        const buf = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            const env = Math.pow(1 - i / len, 2.6);
+            data[i] = (Math.random() * 2 - 1) * env * 0.42;
+          }
+        }
+        this.reverb.buffer = buf;
+
+        const revGain = this.ctx.createGain();
+        revGain.gain.value = 0.52;
+        this.reverb.connect(revGain);
+        revGain.connect(this.master);
+
+        this.startVelvetStrings();
+        this.scheduleNextBar();
+      }
+
+      setMuted(m) {
+        this.muted = m;
+        if (!this.ctx || !this.master) return;
+        const now = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setTargetAtTime(m ? 0.0001 : 0.75, now, 0.15);
+      }
+
+      startVelvetStrings() {
+        this.padGain = this.ctx.createGain();
+        this.padGain.gain.value = 0.05;
+        const padFilter = this.ctx.createBiquadFilter();
+        padFilter.type = 'lowpass';
+        padFilter.frequency.value = 680;
+        this.padGain.connect(padFilter);
+        padFilter.connect(this.reverb);
+        padFilter.connect(this.master);
+
+        // Warm detuned string voices in F major (F2, C3, A3, E4)
+        const freqs = [87.31, 130.81, 220.0, 329.63];
+        for (const f of freqs) {
+          for (const det of [-5, 5]) {
+            const osc = this.ctx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.value = f;
+            osc.detune.value = det;
+            const g = this.ctx.createGain();
+            g.gain.value = 0.08;
+            osc.connect(g);
+            g.connect(this.padGain);
+            osc.start();
+            this.padOscs.push(osc);
+          }
+        }
+      }
+
+      // Intimate Felt Grand Piano Voice
+      playFeltPiano(freq, when, dur = 2.6, vel = 0.18) {
+        if (!this.ctx) return;
+        const out = this.ctx.createGain();
+        out.gain.setValueAtTime(0.0001, when);
+        out.gain.linearRampToValueAtTime(vel, when + 0.022);
+        out.gain.exponentialRampToValueAtTime(vel * 0.42, when + 0.45);
+        out.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(Math.min(2400, freq * 4.2), when);
+        lp.frequency.exponentialRampToValueAtTime(Math.max(360, freq * 1.4), when + dur);
+
+        const osc1 = this.ctx.createOscillator();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, when);
+
+        const osc2 = this.ctx.createOscillator();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, when);
+        const g2 = this.ctx.createGain();
+        g2.gain.value = 0.18;
+
+        osc1.connect(lp);
+        osc2.connect(g2);
+        g2.connect(lp);
+        lp.connect(out);
+        out.connect(this.master);
+        out.connect(this.reverb);
+
+        osc1.start(when);
+        osc2.start(when);
+        osc1.stop(when + dur + 0.08);
+        osc2.stop(when + dur + 0.08);
+      }
+
+      // Starry Nocturnal Celesta Sparkle
+      playCelesta(freq, when, vel = 0.07) {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, when);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, when);
+        g.gain.linearRampToValueAtTime(vel, when + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + 2.4);
+        osc.connect(g);
+        g.connect(this.reverb);
+        osc.start(when);
+        osc.stop(when + 2.5);
+      }
+
+      // Ethereal Crystalline Glass-Harp Shimmer Chord (Fracture & Shatter)
+      playGlassHarpShimmer() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98]; // C5 E5 G5 C6 E6 G6
+        notes.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.14);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now + idx * 0.14);
+          g.gain.linearRampToValueAtTime(0.065, now + idx * 0.14 + 0.35);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 5.2);
+          osc.connect(g);
+          g.connect(this.reverb);
+          g.connect(this.master);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 5.4);
+        });
+      }
+
+      scheduleNextBar() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Swell velvet strings richly during Golden Hour & Sunset
+        if (this.padGain) {
+          const targetPad =
+            this.mode === 'coda' ? 0.035 :
+            this.mode !== 'meadow' ? 0.065 :
+            0.045 + Math.sin(this.journey * Math.PI) * 0.095;
+          this.padGain.gain.setTargetAtTime(targetPad, now, 1.2);
+        }
+
+        // Romantic Progression: Fmaj9 -> Dm9 -> Bbmaj7 -> Csus4/C
+        const chords = [
+          { arp: [174.61, 220.00, 261.63, 329.63, 392.00], mel: [523.25, 587.33, 523.25, 440.00] }, // Fmaj9
+          { arp: [146.83, 220.00, 261.63, 329.63, 349.23], mel: [440.00, 523.25, 440.00, 392.00] }, // Dm9
+          { arp: [116.54, 174.61, 220.00, 293.66, 349.23], mel: [587.33, 523.25, 440.00, 349.23] }, // Bbmaj7
+          { arp: [130.81, 196.00, 261.63, 329.63, 392.00], mel: [392.00, 440.00, 523.25, 392.00] }  // Csus2/C
+        ];
+        const ch = chords[this.stepIdx % chords.length];
+        const beat = this.mode === 'coda' ? 0.85 : 0.62;
+
+        // Flowing felt-piano arpeggio with subtle human rubato
+        ch.arp.forEach((f, i) => {
+          const rubato = (Math.random() - 0.5) * 0.03;
+          this.playFeltPiano(f, now + i * beat * 0.5 + rubato, 3.0, this.mode === 'coda' ? 0.11 : 0.14);
+        });
+
+        // Singing lyrical melody
+        const melNote = ch.mel[Math.floor(this.stepIdx / 4) % ch.mel.length];
+        this.playFeltPiano(melNote, now + beat * 0.75, 3.4, this.mode === 'coda' ? 0.12 : 0.17);
+        if (this.mode === 'meadow' && this.journey > 0.25) {
+          const secondMel = ch.mel[(Math.floor(this.stepIdx / 4) + 1) % ch.mel.length];
+          this.playFeltPiano(secondMel, now + beat * 2.1, 2.8, 0.13);
+        }
+
+        // Starry nocturnal celesta sparkles after dusk
+        if (this.mode === 'meadow' && this.journey > 0.62) {
+          this.playCelesta(melNote * 2, now + beat * 1.4, 0.055 * ((this.journey - 0.62) / 0.38));
+        }
+
+        this.stepIdx++;
+        this.timer = setTimeout(() => this.scheduleNextBar(), beat * 4 * 1000);
+      }
+    }
+
+    const audio = new RomanticGardenAudio();
+
+    /* =========================================================================
+       11. FREE-ROAM NAVIGATION (DRAG TO LOOK + LONG-PRESS TO WALK + WASD)
+       ========================================================================= */
+    const player = {
+      x: 0,
+      z: 0,
+      yaw: 0,
+      pitch: 0.05,
+      targetYaw: 0,
+      targetPitch: 0.05,
+      speed: 0,
+      walkedDistance: 0,
+      bobPhase: 0
+    };
+
+    const keys = { w: false, a: false, s: false, d: false };
+    let experienceStarted = false;
+    let hasLooked = false;
+    let hasWalked = false;
+    let hintDismissed = false;
+
+    const walkHint = document.getElementById('walk-hint');
+    const walkRing = document.getElementById('walk-ring');
+
+    // Pointer / Touch State: Drag rotates without walking; stationary long-press (~220ms) walks!
+    let pointerDown = false;
+    let pointerId = null;
+    let startX = 0, startY = 0;
+    let lastX = 0, lastY = 0;
+    let isLongPressWalking = false;
+    let longPressTimer = null;
+
+    function cancelLongPress() {
+      if (longPressTimer) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+      isLongPressWalking = false;
+      walkRing.classList.remove('active');
+    }
+
+    container.addEventListener('pointerdown', (e) => {
+      if (!experienceStarted) return;
+      pointerDown = true;
+      pointerId = e.pointerId;
+      startX = lastX = e.clientX;
+      startY = lastY = e.clientY;
+      container.setPointerCapture(e.pointerId);
+
+      // Start 220ms stationary long-press timer to engage walking
+      longPressTimer = setTimeout(() => {
+        if (pointerDown && finaleState === 'meadow') {
+          isLongPressWalking = true;
+          walkRing.style.left = `${lastX}px`;
+          walkRing.style.top = `${lastY}px`;
+          walkRing.classList.add('active');
+        }
+      }, 220);
+    });
+
+    container.addEventListener('pointermove', (e) => {
+      if (!pointerDown || e.pointerId !== pointerId) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      // If moved > 10px before 220ms elapsed, treat as pure look-around drag (no walking!)
+      if (!isLongPressWalking && longPressTimer) {
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+      }
+
+      if (isLongPressWalking) {
+        walkRing.style.left = `${e.clientX}px`;
+        walkRing.style.top = `${e.clientY}px`;
+      }
+
+      const sensitivity = isLongPressWalking ? 0.0026 : 0.0038;
+      player.targetYaw -= dx * sensitivity;
+      player.targetPitch = THREE.MathUtils.clamp(
+        player.targetPitch - dy * sensitivity,
+        THREE.MathUtils.degToRad(-42),
+        THREE.MathUtils.degToRad(65)
+      );
+
+      if (Math.abs(dx) + Math.abs(dy) > 3) hasLooked = true;
+    });
+
+    function onPointerUp() {
+      pointerDown = false;
+      pointerId = null;
+      cancelLongPress();
+    }
+    container.addEventListener('pointerup', onPointerUp);
+    container.addEventListener('pointercancel', onPointerUp);
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || k === 'arrowup') keys.w = true;
+      if (k === 's' || k === 'arrowdown') keys.s = true;
+      if (k === 'a' || k === 'arrowleft') keys.a = true;
+      if (k === 'd' || k === 'arrowright') keys.d = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || k === 'arrowup') keys.w = false;
+      if (k === 's' || k === 'arrowdown') keys.s = false;
+      if (k === 'a' || k === 'arrowleft') keys.a = false;
+      if (k === 'd' || k === 'arrowright') keys.d = false;
+    });
+
+    /* =========================================================================
+       12. TIME-OF-DAY INTERPOLATION (MORNING -> GOLDEN HOUR -> SUNSET -> NIGHT)
+       ========================================================================= */
+    const skyPhases = [
+      { t: 0.00, top: '#2868ba', mid: '#7fb9ee', hor: '#eaf5ff', fog: '#d6eafc', fogD: 0.016, sun: '#fff9e6', sunI: 1.0, moonI: 0.0, cloud: 0.44, cloudC: '#ffffff', hemiTop: '#b8dcff', hemiBot: '#254528', hemiI: 1.18, dirI: 2.35, sss: 0.45, rim: 0.24, rimMix: 0.0, star: 0.0 },
+      { t: 0.34, top: '#2c4c90', mid: '#d68856', hor: '#ffd296', fog: '#f2c48c', fogD: 0.017, sun: '#ffba58', sunI: 1.15, moonI: 0.0, cloud: 0.38, cloudC: '#ffe0b4', hemiTop: '#ffd6a0', hemiBot: '#3a2a1e', hemiI: 1.05, dirI: 2.55, sss: 0.92, rim: 0.42, rimMix: 0.15, star: 0.05 },
+      { t: 0.62, top: '#1a153a', mid: '#6e284e', hor: '#e66c62', fog: '#5a2442', fogD: 0.019, sun: '#ff6454', sunI: 0.65, moonI: 0.22, cloud: 0.22, cloudC: '#e88284', hemiTop: '#a45878', hemiBot: '#1c1222', hemiI: 0.72, dirI: 1.25, sss: 0.68, rim: 0.50, rimMix: 0.55, star: 0.48 },
+      { t: 1.00, top: '#040614', mid: '#0b1230', hor: '#17224a', fog: '#0b1026', fogD: 0.018, sun: '#445588', sunI: 0.0, moonI: 1.0, cloud: 0.0, cloudC: '#222844', hemiTop: '#4e68a4', hemiBot: '#0c1220', hemiI: 0.58, dirI: 0.95, sss: 0.22, rim: 0.68, rimMix: 1.0, star: 1.0 }
+    ];
+
+    const cA = new THREE.Color(), cB = new THREE.Color();
+    function updateAtmosphere(journey) {
+      let i = 0;
+      while (i < skyPhases.length - 2 && journey > skyPhases[i + 1].t) i++;
+      const a = skyPhases[i], b = skyPhases[i + 1];
+      const f = THREE.MathUtils.clamp((journey - a.t) / (b.t - a.t), 0, 1);
+
+      skyUniforms.uTopColor.value.copy(cA.set(a.top)).lerp(cB.set(b.top), f);
+      skyUniforms.uMidColor.value.copy(cA.set(a.mid)).lerp(cB.set(b.mid), f);
+      skyUniforms.uHorizonColor.value.copy(cA.set(a.hor)).lerp(cB.set(b.hor), f);
+      skyUniforms.uSunColor.value.copy(cA.set(a.sun)).lerp(cB.set(b.sun), f);
+      skyUniforms.uCloudColor.value.copy(cA.set(a.cloudC)).lerp(cB.set(b.cloudC), f);
+      skyUniforms.uSunIntensity.value = THREE.MathUtils.lerp(a.sunI, b.sunI, f);
+      skyUniforms.uMoonIntensity.value = THREE.MathUtils.lerp(a.moonI, b.moonI, f);
+      skyUniforms.uCloudOpacity.value = THREE.MathUtils.lerp(a.cloud, b.cloud, f);
+
+      scene.fog.color.copy(cA.set(a.fog)).lerp(cB.set(b.fog), f);
+      scene.fog.density = THREE.MathUtils.lerp(a.fogD, b.fogD, f);
+
+      hemiLight.color.copy(cA.set(a.hemiTop)).lerp(cB.set(b.hemiTop), f);
+      hemiLight.groundColor.copy(cA.set(a.hemiBot)).lerp(cB.set(b.hemiBot), f);
+      hemiLight.intensity = THREE.MathUtils.lerp(a.hemiI, b.hemiI, f);
+
+      sunLight.color.copy(skyUniforms.uSunColor.value);
+      sunLight.intensity = THREE.MathUtils.lerp(a.dirI, b.dirI, f);
+
+      // Arc sun down toward horizon, rise pearl moon into starry midnight sky
+      const sunElev = THREE.MathUtils.lerp(0.68, -0.18, Math.min(1, journey * 1.28));
+      skyUniforms.uSunDir.value.set(0.14 + journey * 0.2, sunElev, -0.82).normalize();
+      const moonElev = THREE.MathUtils.lerp(-0.32, 0.42, THREE.MathUtils.clamp((journey - 0.45) / 0.55, 0, 1));
+      skyUniforms.uMoonDir.value.set(-0.18, moonElev, -0.88).normalize();
+
+      if (journey < 0.72) {
+        sunLight.position.copy(skyUniforms.uSunDir.value).multiplyScalar(60);
+      } else {
+        sunLight.position.copy(skyUniforms.uMoonDir.value).multiplyScalar(60);
+        sunLight.color.set('#c4d8ff');
+      }
+
+      foliageUniforms.uSunDir.value.copy(journey < 0.72 ? skyUniforms.uSunDir.value : skyUniforms.uMoonDir.value);
+      foliageUniforms.uSunColor.value.copy(sunLight.color);
+      foliageUniforms.uSSSStrength.value = THREE.MathUtils.lerp(a.sss, b.sss, f);
+      foliageUniforms.uRimStrength.value = THREE.MathUtils.lerp(a.rim, b.rim, f);
+      foliageUniforms.uRimMix.value = THREE.MathUtils.lerp(a.rimMix, b.rimMix, f);
+      starUniforms.uAlpha.value = THREE.MathUtils.lerp(a.star, b.star, f);
+
+      // Living creatures fade smoothly by time of day
+      bfGroup.visible = journey < 0.36;
+      const bfAlpha = THREE.MathUtils.clamp(1.0 - journey / 0.34, 0, 1);
+      bfMatWhite.opacity = bfAlpha * 0.92;
+      bfMatCream.opacity = bfAlpha * 0.92;
+
+      dewMat.opacity = journey < 0.35 ? (1.0 - journey / 0.35) * 0.75 : journey > 0.75 ? ((journey - 0.75) / 0.25) * 0.65 : 0.0;
+      ffMat.opacity = THREE.MathUtils.clamp((journey - 0.42) / 0.42, 0, 0.95);
+    }
+
+    /* =========================================================================
+       13. FINALE ORCHESTRATION & REPLAY LOGIC
+       ========================================================================= */
+    let finaleState = 'meadow'; // 'meadow' | 'crack' | 'shatter'
+    let finaleTime = 0;
+    const poemEls = [
+      document.getElementById('line-1'),
+      document.getElementById('line-2'),
+      document.getElementById('poem-divider'),
+      document.getElementById('line-3'),
+      document.getElementById('line-4')
+    ];
+    const replayLink = document.getElementById('replay-link');
+
+    function triggerFinale() {
+      if (finaleState !== 'meadow') return;
+      finaleState = 'crack';
+      finaleTime = 0;
+      cancelLongPress();
+      walkHint.classList.remove('visible');
+
+      crackCanvas.width = Math.floor(window.innerWidth * dpr);
+      crackCanvas.height = Math.floor(window.innerHeight * dpr);
+      crackCanvas.style.opacity = '1';
+
+      audio.mode = 'crack';
+      audio.playGlassHarpShimmer();
+    }
+
+    function triggerCrystalShatter() {
+      finaleState = 'shatter';
+      finaleTime = 0;
+
+      // Capture exact live moonlit WebGL frame cleanly into captureRT
+      renderer.setRenderTarget(captureRT);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+
+      // Build 270+ 3D extruded beveled crystal shards aligned 1:1 with camera view
+      buildCrystalShards(captureRT.texture);
+
+      // Position finaleWorld right at camera orientation so the break is 100% seamless
+      finaleWorld.position.copy(camera.position);
+      finaleWorld.quaternion.copy(camera.quaternion);
+      finaleWorld.visible = true;
+      meadowWorld.visible = false;
+
+      // Flash & hide 2D crack canvas
+      crackCanvas.style.opacity = '0';
+      flashOverlay.style.opacity = '0.88';
+      setTimeout(() => { flashOverlay.style.opacity = '0'; }, 180);
+
+      audio.mode = 'shatter';
+      audio.playGlassHarpShimmer();
+
+      // Stage 3: Reveal poetic message line by line
+      setTimeout(() => { audio.mode = 'coda'; }, 2400);
+      poemEls.forEach((el, idx) => {
+        setTimeout(() => {
+          if (finaleState === 'shatter') el.classList.add('revealed');
+        }, 2500 + idx * 1450);
+      });
+      setTimeout(() => {
+        if (finaleState === 'shatter') replayLink.classList.add('revealed');
+      }, 2500 + poemEls.length * 1450 + 1100);
+    }
+
+    function resetExperience() {
+      finaleState = 'meadow';
+      finaleTime = 0;
+      player.x = 0;
+      player.z = 0;
+      player.walkedDistance = 0;
+      player.speed = 0;
+      player.targetPitch = 0.05;
+      skyUniforms.uNebulaMix.value = 0.0;
+      meadowWorld.visible = true;
+      finaleWorld.visible = false;
+      crackCanvas.style.opacity = '0';
+      sparkParticles.length = 0;
+
+      poemEls.forEach((el) => el.classList.remove('revealed'));
+      replayLink.classList.remove('revealed');
+
+      audio.mode = 'meadow';
+      audio.journey = 0;
+      updateAtmosphere(0);
+    }
+
+    replayLink.addEventListener('click', resetExperience);
+
+    /* =========================================================================
+       14. UI CONTROLS (INTRO VEIL & TINY SOUND TOGGLE)
+       ========================================================================= */
+    const introVeil = document.getElementById('intro-veil');
+    const enterBtn = document.getElementById('enter-btn');
+    const soundToggle = document.getElementById('sound-toggle');
+    const iconOn = document.getElementById('icon-sound-on');
+    const iconOff = document.getElementById('icon-sound-off');
+
+    enterBtn.addEventListener('click', () => {
+      experienceStarted = true;
+      audio.init();
+      introVeil.classList.add('hidden-veil');
+      soundToggle.classList.add('visible');
+      setTimeout(() => {
+        if (!hintDismissed) walkHint.classList.add('visible');
+      }, 1100);
+    });
+
+    soundToggle.addEventListener('click', () => {
+      const next = !audio.muted;
+      audio.setMuted(next);
+      iconOn.style.display = next ? 'none' : 'block';
+      iconOff.style.display = next ? 'block' : 'none';
+    });
+
+    /* =========================================================================
+       15. MAIN 60FPS ANIMATION LOOP
+       ========================================================================= */
+    const clock = new THREE.Clock();
+    const dummy = new THREE.Object3D();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      skyUniforms.uTime.value = elapsed;
+      starUniforms.uTime.value = elapsed;
+      foliageUniforms.uTime.value = elapsed;
+
+      // Smooth camera look interpolation
+      player.yaw += (player.targetYaw - player.yaw) * Math.min(1, dt * 8.5);
+      player.pitch += (player.targetPitch - player.pitch) * Math.min(1, dt * 8.5);
+
+      if (finaleState === 'meadow') {
+        // Free-roam movement (long-press walks forward; WASD walks in any relative direction)
+        let moveF = (isLongPressWalking || keys.w) ? 1 : 0;
+        if (keys.s) moveF -= 1;
+        let moveR = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+
+        const wantsWalk = experienceStarted && (moveF !== 0 || moveR !== 0);
+        const targetSpeed = wantsWalk ? 2.35 : 0;
+        player.speed += (targetSpeed - player.speed) * Math.min(1, dt * 5.2);
+
+        if (player.speed > 0.01) {
+          const len = Math.max(1, Math.hypot(moveF, moveR));
+          const nf = moveF / len, nr = moveR / len;
+          const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
+          const vx = (-sinY * nf + cosY * nr) * player.speed * dt;
+          const vz = (-cosY * nf - sinY * nr) * player.speed * dt;
+
+          player.x += vx;
+          player.z += vz;
+          const step = Math.hypot(vx, vz);
+          player.walkedDistance += step;
+          player.bobPhase += step * 2.75;
+          if (player.walkedDistance > 1.8) hasWalked = true;
+        }
+
+        // Auto-fade whisper hint once user has both looked around and walked a little
+        if (!hintDismissed && hasLooked && hasWalked) {
+          hintDismissed = true;
+          walkHint.classList.remove('visible');
+        }
+
+        const journey = THREE.MathUtils.clamp(player.walkedDistance / 92.0, 0, 1);
+        audio.journey = journey;
+        updateAtmosphere(journey);
+
+        // Eye-level camera (~1.52m) with gentle natural human walking gait
+        const bobY = Math.sin(player.bobPhase) * 0.036 * (player.speed / 2.35);
+        const swayX = Math.cos(player.bobPhase * 0.5) * 0.018 * (player.speed / 2.35);
+        camera.position.set(player.x + swayX, 1.52 + bobY, player.z);
+        camera.rotation.order = 'YXZ';
+        camera.rotation.set(player.pitch, player.yaw, 0);
+
+        // Keep sky, stars, ground, and toroidal foliage centered seamlessly on player
+        skyDome.position.set(player.x, 0, player.z);
+        starField.position.set(player.x, 0, player.z);
+        groundMesh.position.set(player.x, 0, player.z);
+        const tileUV = 60 / GROUND_SIZE;
+        groundPBR.map.offset.set(player.x * tileUV, -player.z * tileUV);
+        groundPBR.bumpMap.offset.copy(groundPBR.map.offset);
+        groundPBR.roughnessMap.offset.copy(groundPBR.map.offset);
+
+        foliageUniforms.uPlayerXZ.value.set(player.x, player.z);
+
+        // Animate morning butterflies around player
+        if (bfGroup.visible) {
+          bfGroup.position.set(player.x, 0, player.z);
+          for (const b of butterflies) {
+            const t = elapsed * b.speed + b.phase;
+            b.group.position.set(
+              b.ox + Math.cos(t) * b.rad,
+              b.baseY + Math.sin(t * 2.1) * 0.25,
+              b.oz + Math.sin(t * 0.85) * b.rad
+            );
+            b.group.rotation.y = -t;
+            const flap = Math.sin(elapsed * 16 + b.phase) * 0.95;
+            b.lw.rotation.y = flap;
+            b.rw.rotation.y = -flap;
+          }
+        }
+
+        // Keep dewdrop sparkles & fireflies drifting around player
+        dewPoints.position.set(player.x, 0, player.z);
+        fireflies.position.set(player.x, 0, player.z);
+        if (ffMat.opacity > 0.01) {
+          const arr = ffGeo.attributes.position.array;
+          for (let i = 0; i < FIREFLY_COUNT; i++) {
+            arr[i * 3]     = ffBase[i * 3]     + Math.sin(elapsed * 0.55 + i) * 0.85;
+            arr[i * 3 + 1] = ffBase[i * 3 + 1] + Math.sin(elapsed * 0.85 + i * 1.3) * 0.35;
+            arr[i * 3 + 2] = ffBase[i * 3 + 2] + Math.cos(elapsed * 0.48 + i * 0.9) * 0.85;
+          }
+          ffGeo.attributes.position.needsUpdate = true;
+        }
+
+        if (journey >= 1.0) triggerFinale();
+      }
+      else if (finaleState === 'crack') {
+        finaleTime += dt;
+        const p = THREE.MathUtils.clamp(finaleTime / 2.8, 0, 1);
+        drawCrackWeb(p);
+        // Subtle breath-like camera drift during crystalline resonance
+        camera.position.y = 1.52 + Math.sin(elapsed * 1.6) * 0.015;
+        if (finaleTime >= 2.8) triggerCrystalShatter();
+      }
+      else if (finaleState === 'shatter') {
+        finaleTime += dt;
+        skyUniforms.uNebulaMix.value = THREE.MathUtils.clamp(finaleTime / 2.4, 0, 1);
+        starUniforms.uAlpha.value = 1.0;
+
+        // Subtle soothing gaze parallax with pointer/touch
+        camera.rotation.order = 'YXZ';
+        camera.rotation.set(player.pitch, player.yaw, 0);
+
+        // Animate 270+ 3D extruded beveled crystal shards: shockwave -> dreamy zero-gravity suspension
+        for (const s of shardList) {
+          const st = Math.max(0, finaleTime - s.delay);
+          if (st <= 0) continue;
+          // Smooth exponential deceleration into buoyant zero-gravity float
+          const travel = (1.0 - Math.exp(-st * 0.82)) * 2.55;
+          const floatY = Math.sin(elapsed * 0.65 + s.floatPhase) * 0.14 * Math.min(1, st * 0.4);
+          s.mesh.position.set(
+            s.basePos.x + s.vel.x * travel,
+            s.basePos.y + s.vel.y * travel + floatY,
+            s.basePos.z + s.vel.z * travel
+          );
+          const rotFactor = Math.min(st, 1.8) + Math.max(0, st - 1.8) * 0.24;
+          s.mesh.rotation.set(
+            s.rotVel.x * rotFactor,
+            s.rotVel.y * rotFactor,
+            s.rotVel.z * rotFactor
+          );
+        }
+
+        // Animate 1,200 swirling 3D maroon & ivory calla petals
+        for (let i = 0; i < PETAL_COUNT; i++) {
+          const p = petalData[i];
+          p.y += p.vy * dt;
+          if (p.y > 10) p.y = -8;
+          const sx = p.x + Math.sin(elapsed * p.swirl + p.phase) * 0.85;
+          const sz = p.z + Math.cos(elapsed * p.swirl * 0.8 + p.phase) * 0.85;
+          dummy.position.set(sx, p.y, sz);
+          dummy.rotation.set(p.rx + elapsed * 0.7, p.ry + elapsed * 0.9, p.rz + elapsed * 0.5);
+          dummy.scale.setScalar(p.scale);
+          dummy.updateMatrix();
+          petalInst.setMatrixAt(i, dummy.matrix);
+        }
+        petalInst.instanceMatrix.needsUpdate = true;
+
+        // Animate 600 rising golden stardust embers
+        const eArr = emberGeo.attributes.position.array;
+        for (let i = 0; i < EMBER_COUNT; i++) {
+          eArr[i * 3 + 1] += emberVel[i] * dt;
+          if (eArr[i * 3 + 1] > 10) eArr[i * 3 + 1] = -6;
+          eArr[i * 3] += Math.sin(elapsed + i) * 0.004;
+        }
+        emberGeo.attributes.position.needsUpdate = true;
+      }
+
+      composer.render();
+    }
+
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      captureRT.setSize(Math.floor(w * dpr), Math.floor(h * dpr));
+      if (finaleState === 'crack') {
+        crackCanvas.width = Math.floor(w * dpr);
+        crackCanvas.height = Math.floor(h * dpr);
+      }
+    });
+
+    updateAtmosphere(0);
+    window.onload = () => {
+      animate();
+    };
+  </script>
+</body>
+</html>
